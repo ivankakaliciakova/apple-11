@@ -1,0 +1,48 @@
+name: Build iPhone app
+on:
+  push:
+    paths: ['docs/**', 'ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: cp docs/icon.png ios/App/Assets.xcassets/AppIcon.appiconset/icon.png && cd ios && xcodegen
+      - name: Build (unsigned, Sideloadly signs it)
+        run: xcodebuild -project ios/PocketPC.xcodeproj -scheme PocketPC -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Package
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/PocketPC.app Payload/
+          test -f Payload/PocketPC.app/docs/index.html
+          zip -qry PocketPC11.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PocketPC11
+          path: PocketPC11.ipa
+          if-no-files-found: error
+  battery-check:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: cp docs/icon.png ios/App/Assets.xcassets/AppIcon.appiconset/icon.png && cd ios && xcodegen
+      - run: xcodebuild -project ios/PocketPC.xcodeproj -scheme PocketPC -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: The taskbar shows the level the phone reports
+        run: |
+          ID=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/PocketPC.app
+          SIMCTL_CHILD_TEST_BATTERY=0.73 xcrun simctl launch --console-pty "$ID" com.pocketpc.eleven > log.txt 2>&1 &
+          for i in $(seq 60); do grep -q BATTERY_SHOWN log.txt && break; sleep 2; done
+          cat log.txt
+          grep -q 'BATTERY_SHOWN 73% app' log.txt
