@@ -234,6 +234,8 @@ const Shell = {
     const label = !pin.length, items = [];
     if (!label) { [...new Set([...pin, ...WM.list.map(w => w.id)])].forEach(id => { const ws = WM.list.filter(w => w.id === id); items.push(`<button class="tk ${ws.length ? 'run' : ''} ${ws.includes(WM.cur) ? 'act' : ''}" data-id="${id}" aria-label="${esc(appName(id))}">${appIcon(id)}</button>`); }); }
     else WM.list.forEach(w => items.push(`<button class="tk lab ${w === WM.cur ? 'act' : ''}" data-key="${w.key}">${appIcon(w.id)}<span>${esc(w.name)}</span></button>`));
+    const pop = window.Virus?.active.get('idiot')?.count || 0;   // its windows crowd the taskbar too
+    if (pop) items.push(...Array(label ? Math.min(pop, 6) : 1).fill(`<button class="tk run ${label ? 'lab' : ''}" aria-label="You are an idiot!">${ICON[olderThan('10') ? 'ie' : 'edge']}${label ? '<span>You are an idiot!</span>' : `<sup>${pop}</sup>`}</button>`));
     t.innerHTML = items.join('');
   },
   tray() {

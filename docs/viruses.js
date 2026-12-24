@@ -1,7 +1,9 @@
 'use strict';
 /* Pretend viruses. Everything here is animation inside this page:
    nothing touches the phone, real files or the network. */
-const face = '<circle cx="30" cy="30" r="25" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="21" cy="23" r="4" fill="currentColor"/><circle cx="39" cy="23" r="4" fill="currentColor"/><path d="M15 36c5 12 25 12 30 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>';
+// Our own prankster: a computer laughing so hard that it cries.
+const GIGGLES = svg('<path d="M42 76h36l8 16H34z" fill="#c9b8e8" stroke="#24103f" stroke-width="4" stroke-linejoin="round"/><rect x="10" y="8" width="100" height="70" rx="13" fill="#ff7a45" stroke="#24103f" stroke-width="4"/><rect x="20" y="17" width="80" height="51" rx="8" fill="#c8fff0" stroke="#24103f" stroke-width="3"/><path d="m31 27 12 6-12 6M89 27l-12 6 12 6" fill="none" stroke="#24103f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 44h38c0 27-38 27-38 0z" fill="#24103f"/><path d="M49 57c5-5 17-5 22 0-6 8-16 8-22 0z" fill="#ff5c8a"/><path d="M29 43c-7 9-2 13 1 13s6-5-1-13zM91 43c7 9 2 13-1 13s-6-5 1-13z" fill="#2f9bff"/>', '0 0 120 96');
+const IDIOT_PAGE = `<div class="idi"><div>${GIGGLES}</div><b>HA HA! Gotcha!</b></div>`;
 const APE = svg('<ellipse cx="50" cy="86" rx="27" ry="28" fill="#6d3fc0"/><ellipse cx="50" cy="90" rx="16" ry="18" fill="#b79af0"/><path d="M26 70C8 80 8 100 18 108M74 70c18 10 18 30 8 38" stroke="#6d3fc0" stroke-width="11" fill="none" stroke-linecap="round"/><ellipse cx="38" cy="116" rx="12" ry="7" fill="#58309f"/><ellipse cx="62" cy="116" rx="12" ry="7" fill="#58309f"/><circle cx="21" cy="36" r="9" fill="#8a5fd6"/><circle cx="79" cy="36" r="9" fill="#8a5fd6"/><circle cx="50" cy="34" r="29" fill="#6d3fc0"/><path d="M50 22c-14-9-26 6-16 18-4 14 8 20 16 20s20-6 16-20c10-12-2-27-16-18z" fill="#d3bef7"/><circle cx="41" cy="33" r="5" fill="#fff"/><circle cx="59" cy="33" r="5" fill="#fff"/><circle cx="42" cy="34" r="2.500" fill="#111"/><circle cx="58" cy="34" r="2.500" fill="#111"/><path d="M38 47c5 8 19 8 24 0z" fill="#7a2140"/>', '0 0 100 126');
 
 window.Virus = {
@@ -30,21 +32,30 @@ Virus.defs = {
     exe: 'YouAreAnIdiot.exe', info: 'Bouncing windows that laugh at you. Closing one makes more. End it in Task Manager.',
     again(v) { v.spawn(); },
     run(v) {
-      const W = Math.min(230, innerWidth * .56), H = W * .72, all = []; unlock('idiot');
-      v.spawn = (x = rnd(Math.max(1, innerWidth - W)), y = 50 + rnd(Math.max(1, innerHeight - H - 120))) => {
-        if (all.length >= 14) return; const sp = S.calm ? 50 : 150 + rnd(110), a = Math.random() * 6.28;
-        const e = vwin(v, 'You are an idiot!', `<div class="idi"><b>you are an idiot!</b><div>${[0, 1, 2].map(() => svg(face, '0 0 60 60')).join('')}</div></div>`, 0, 0, W, el => { all.splice(all.findIndex(o => o.e === el), 1); el.remove(); Snd.play('error'); v.spawn(); v.spawn(); }, 'idw');
-        all.push({ e, x, y, vx: Math.cos(a) * sp || sp, vy: Math.sin(a) * sp || sp });
+      const MAX = 16, W = Math.min(236, innerWidth * .57), H = W * .82, all = [], os = $('#os'); unlock('idiot');
+      const load = () => { v.count = all.length; os.classList.toggle('hang', all.length >= 8); Shell.tasks(); };
+      const speed = o => { const s = S.calm ? 45 : 190 + rnd(170), a = .5 + rnd(4) * 1.571 + Math.random() * .6; o.vx = Math.cos(a) * s; o.vy = Math.sin(a) * s; };
+      v.spawn = (x = rnd(Math.max(1, innerWidth - W)), y = rnd(Math.max(1, innerHeight - H - 60))) => {
+        if (all.length >= MAX) return;
+        const o = { x, y }; speed(o);
+        o.e = vwin(v, 'You are an idiot!', IDIOT_PAGE + '<div class="ist"><span>Done</span><span>Internet</span></div>', 0, 0, W, () => {
+          all.splice(all.indexOf(o), 1); o.e.remove(); Snd.play('error'); for (let n = 0; n < 3; n++) v.spawn(clamp(o.x + rnd(90) - 45, 0, innerWidth - W), clamp(o.y + rnd(90) - 45, 0, innerHeight - H)); load();
+        }, 'idw');
+        // Grabbing a window only makes it bolt somewhere else.
+        o.e.addEventListener('pointerdown', e => { if (!e.target.closest('button')) { speed(o); $('#fx').append(o.e); } });
+        all.push(o); load();
       };
+      v.off.push(() => { os.classList.remove('hang', 'idbeat'); setTimeout(() => Shell.tasks()); });
       v.spawn(innerWidth / 2 - W / 2, innerHeight / 3);
+      // Left alone, it keeps multiplying.
+      v.every(() => { if (all.length < 7) v.spawn(); }, 5000);
       v.frame(dt => all.forEach(o => {
         const w = o.e.offsetWidth, h = o.e.offsetHeight; o.x += o.vx * dt / 1000; o.y += o.vy * dt / 1000;
         if (o.x < 0) o.vx = Math.abs(o.vx); if (o.x > innerWidth - w) o.vx = -Math.abs(o.vx); if (o.y < 0) o.vy = Math.abs(o.vy); if (o.y > innerHeight - h) o.vy = -Math.abs(o.vy);
-        o.e.style.transform = `translate(${o.x}px,${o.y}px)`;
+        o.e.style.transform = `translate3d(${o.x}px,${o.y}px,0)`;
       }));
-      // An original taunting jingle, then the famous line.
-      const song = () => { [523, 523, 587, 659, 523, 0, 784, 698, 659, 587, 659, 587, 523, 0].forEach((f, i) => f && Snd.tone(f, i * .15, .16, 'square', .09)); for (let i = 0; i < 8; i++) Snd.tone(620 - i * 34, 2.2 + i * .13, .1, 'sawtooth', .08); Snd.say('You are an idiot! Ha ha ha ha ha ha ha!', 1.7, 1.15); };
-      song(); v.every(song, 4200);
+      // Every window swaps colours together, on the beat (under one full flash a second).
+      const song = Snd.song(b => { if (!S.calm) os.classList.toggle('idbeat', b % 2 === 1); }); v.off.push(() => song.stop());
     }
   },
   memz: {

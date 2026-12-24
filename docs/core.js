@@ -137,6 +137,46 @@ const Snd = {
       boom: () => { this.tone(90, 0, .6, 'sawtooth', .25); this.tone(60, .05, .8, 'square', .15); }
     }[n] || (() => {}))();
   },
+  /* Looping instrumental: lead, harmony, bass, drums and a "laughing" synth. No voice.
+     Notes are queued on the audio clock, so the beat stays steady when the game is busy.
+     Returns { stop, step } and calls onBeat on every beat, with or without sound. */
+  song(onBeat) {
+    const STEP = .15, LOOP = 64, hz = m => 440 * 2 ** ((m - 69) / 12);
+    const A = [72, 72, 74, 76, 72, 0, 79, 77, 76, 74, 76, 74, 72, 0, 0, 0], B = [76, 76, 77, 79, 76, 0, 84, 81, 79, 77, 76, 74, 72, 0, 79, 0];
+    const lead = [...A, ...B, ...A], bass = [48, 55, 45, 52, 41, 48, 43, 55];
+    let out = null, noise = null, next = 0, i = 0, beat = 0, from = 0;
+    const note = (f, t, len, type, g, to) => {
+      const o = this.ctx.createOscillator(), v = this.ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len);
+      v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .008); v.gain.setValueAtTime(g * .8, t + len * .6); v.gain.linearRampToValueAtTime(0, t + len); o.connect(v).connect(out); o.start(t); o.stop(t + len + .02);
+    };
+    const hit = (t, len, g, freq) => { const n = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), v = this.ctx.createGain(); n.buffer = noise; f.type = 'highpass'; f.frequency.value = freq; v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.001, t + len); n.connect(f).connect(v).connect(out); n.start(t); n.stop(t + len); };
+    const play = (n, t) => {
+      const m = lead[n];
+      if (m) { note(hz(m), t, STEP * .9, 'square', .13); note(hz(m) * 1.006, t, STEP * .9, 'square', .06); note(hz(m - 12), t, STEP * .85, 'triangle', .12); }
+      if (n >= 48 && n < 60 && n % 6 < 5) { const f = hz(84 - (n - 48) * 1.5); note(f, t, STEP * .7, 'sawtooth', .13, f * .72); }
+      if (n % 2 === 0) note(hz(bass[(n >> 3) % 8] + (n % 4 ? 12 : 0)), t, STEP * 1.5, 'triangle', .26);
+      if (n % 4 === 0) note(150, t, .13, 'sine', .42, 45);
+      if (n % 8 === 4) hit(t, .13, .2, 1400);
+      hit(t, .035, n % 2 ? .035 : .06, 7000);
+    };
+    const tick = () => {
+      const c = this.ctx, on = c && c.state === 'running';
+      if (on && !out) {
+        out = c.createGain(); const lim = c.createDynamicsCompressor(); out.connect(lim).connect(c.destination); out.lim = lim;
+        noise = c.createBuffer(1, c.sampleRate / 4, c.sampleRate); const d = noise.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1;
+        next = from = c.currentTime + .05; beat = 0;
+      }
+      if (on) {
+        out.gain.value = S.vol / 100 * .8;
+        if (next < c.currentTime) { next = c.currentTime + .02; }
+        while (next < c.currentTime + .25) { play(i % LOOP, next); i++; next += STEP; }
+      }
+      const now = Math.floor((on ? c.currentTime - from : performance.now() / 1000) / (STEP * 4));
+      if (now !== beat) { beat = now; onBeat?.(beat); }
+    };
+    tick(); const t = setInterval(tick, 40);
+    return { stop() { clearInterval(t); if (out) { out.gain.value = 0; out.disconnect(); out.lim.disconnect(); } } };
+  },
   say(text, pitch = 1, rate = 1) {
     try { if (!S.vol || !window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(text); u.pitch = pitch; u.rate = rate; u.volume = S.vol / 100; u.lang = 'en-US'; speechSynthesis.speak(u); } catch {}
   },

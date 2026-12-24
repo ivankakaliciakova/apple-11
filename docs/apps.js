@@ -208,7 +208,7 @@ APPS.shield = {
 const SITES = {
   'home.pc': ['New tab', () => `<div class="nt"><h1>Search the pretend web</h1><form data-go><input class="inp" placeholder="Search or type an address" aria-label="Search" autocapitalize="off" autocomplete="off"></form><div class="lk2">${[['free-stuff.pc', 'Free Stuff'], ['youareanidiot.pc', 'You Are An Idiot'], ['history.pc', 'Windows history'], ['cats.pc', 'Cats'], ['snake', 'Snake']].map(l => `<a data-u="${l[0]}">${l[1]}</a>`).join('')}</div></div>`],
   'free-stuff.pc': ['FREE STUFF!!!', () => `<div class="fs"><h1>★ FREE STUFF ★</h1><p>100% safe. No viruses. Trust us.</p>${[['idiot', 'Funny Smiley Video'], ['popups', 'Free More RAM'], ['bonzi', 'Purple Desktop Friend'], ['cry', 'Free File Protector'], ['love', 'A letter from your crush'], ['blaster', 'Internet Speed Booster'], ['cascade', 'Screen Cleaner'], ['memz', 'Free Minecraft (real)']].map(v => `<div class="dl"><b>${v[1]}</b><button class="btn pri" data-dl="${v[0]}">DOWNLOAD</button></div>`).join('')}</div>`],
-  'youareanidiot.pc': ['You are an idiot!', () => '<div class="nt"><h1>You are an idiot!</h1><p>Loading…</p></div>'],
+  'youareanidiot.pc': ['You are an idiot!', () => `<div class="idfull">${IDIOT_PAGE}</div>`],
   'history.pc': ['A short history of Windows', () => `<article><h1>A short history of Windows</h1>${VERSIONS.slice().reverse().map(v => `<h3>${v.year}: ${v.name}</h3><p>${v.note}</p>`).join('')}</article>`],
   'cats.pc': ['Cats', () => `<div class="nt"><h1>Cats</h1><div class="cats">${'🐈 🐱 😺 🐈‍⬛ 😸 😹 😻 🙀 😼'.split(' ').map(c => `<button>${c}</button>`).join('')}</div><p>Tap a cat.</p></div>`]
 };
