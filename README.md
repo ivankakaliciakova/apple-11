@@ -1,8 +1,19 @@
-# Pocket PC 11
+# Pocket Book
 
-A Windows 11 game for iPhone. Upgrade or downgrade through 12 versions, from Windows 11 back to Windows 1.0, run pretend viruses, and see your phone's real battery percentage in the taskbar.
+A pretend laptop for iPhone running **Lumen OS**, a made-up desktop system with a menu bar, a magnifying dock and liquid glass. Move between 7 versions, from 26 Lagoon back to 1, run pretend viruses, and see your phone's real battery percentage in the menu bar.
 
-This is a fan-made parody. It is not made by or connected with Microsoft. The viruses are animations inside the game and cannot affect your phone.
+The system, its icons, wallpapers and sounds are original to this game. It is not made by or connected with Apple or Microsoft. The viruses are animations inside the game and cannot affect your phone.
+
+## Update the app from a Mac
+
+```
+cd ~/apple-11 && git pull
+cp docs/icon.png ios/App/Assets.xcassets/AppIcon.appiconset/icon.png
+plutil -replace CFBundleDisplayName -string "Pocket Book" ios/App/Info.plist
+open ios/PocketPC.xcodeproj
+```
+
+Then press ▶ in Xcode. Do not run `xcodegen` again: it would clear your signing settings.
 
 ## Install the iPhone app from a Windows PC (live battery)
 
@@ -18,14 +29,14 @@ With a free Apple ID the app stops opening after 7 days. Repeat step 3 to renew 
 1. In this repository, open **Settings > Pages**, choose **Deploy from a branch**, then `main` and `/docs`.
 2. Open the address it gives you on the iPhone, then **Share > Add to Home Screen**.
 
-Safari does not let web pages read the battery, so the taskbar shows `--%`. To send the real number, make a Shortcut: **Get Battery Level**, then **Open URLs** with `https://YOUR-ADDRESS/?battery=` followed by the Battery Level variable.
+Safari does not let web pages read the battery, so the menu bar shows `--%`. To send the real number, make a Shortcut: **Get Battery Level**, then **Open URLs** with `https://YOUR-ADDRESS/?battery=` followed by the Battery Level variable.
 
 ## Controls
 
 - Tap to select, tap again to open. Hold to right-click.
-- Hold the Start button for Task Manager and Terminal.
-- Change version in **Windows Update**.
-- Stop a virus in Task Manager, or scan with Windows Security. MEMZ must be scanned.
+- Slide along the dock to magnify it, and lift to open. Hold a dock icon for its menu.
+- The drop menu (top left) has Activity, Software Update, Restart and Shut Down.
+- Stop a virus in Activity, or scan with Guardian. MEMZ must be scanned.
 
 ## Code
 

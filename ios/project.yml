@@ -16,8 +16,8 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: Pocket PC 11
-        CFBundleShortVersionString: "1.0"
+        CFBundleDisplayName: Pocket Book
+        CFBundleShortVersionString: "2.0"
         CFBundleVersion: "1"
         UILaunchScreen: {}
         UIRequiresFullScreen: true

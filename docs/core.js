@@ -8,39 +8,39 @@ const pick = a => a[rnd(a.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function mk(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
 
-/* fam selects the visual theme and the Start menu behaviour. Oldest is last. */
+/* An original pretend system. fam selects the look. Oldest is last. */
+const OS = 'Lumen OS';
 const VERSIONS = [
-  { id: '11', name: 'Windows 11', year: 2021, fam: 'fluent', build: '10.0.26100', wall: 'bloom', note: 'Centred taskbar, rounded corners, Snap.' },
-  { id: '10', name: 'Windows 10', year: 2015, fam: 'ten', build: '10.0.19045', wall: 'beam', note: 'The Start menu returns, with live tiles.' },
-  { id: '8.1', name: 'Windows 8.1', year: 2013, fam: 'metro', build: '6.3.9600', wall: 'orange', note: 'Full-screen Start. The Start button is back.' },
-  { id: '8', name: 'Windows 8', year: 2012, fam: 'metro', build: '6.2.9200', wall: 'daisy', note: 'No Start button! Tap the bottom-left corner.' },
-  { id: '7', name: 'Windows 7', year: 2009, fam: 'aero', build: '6.1.7601', wall: 'seven', note: 'Aero glass and the Start orb.' },
-  { id: 'vista', name: 'Windows Vista', year: 2007, fam: 'aero', build: '6.0.6002', wall: 'aurora', note: 'Glass, gadgets, and a lot of permission prompts.' },
-  { id: 'xp', name: 'Windows XP', year: 2001, fam: 'luna', build: '5.1.2600', wall: 'hills', note: 'Green Start button and green hills.' },
-  { id: '2000', name: 'Windows 2000', year: 2000, fam: 'classic', build: '5.0.2195', wall: 'steel', note: 'Serious business grey.' },
-  { id: '98', name: 'Windows 98', year: 1998, fam: 'classic', build: '4.10.2222', wall: 'teal', note: 'Gradient title bars. Plug and pray.' },
-  { id: '95', name: 'Windows 95', year: 1995, fam: 'classic', build: '4.00.950', wall: 'teal', note: 'The very first Start button.' },
-  { id: '3.1', name: 'Windows 3.1', year: 1992, fam: 'win3', build: '3.10.103', wall: 'white', note: 'Program Manager. No taskbar at all.' },
-  { id: '1.0', name: 'Windows 1.0', year: 1985, fam: 'win1', build: '1.01', wall: 'dos', note: 'Where it all began.' }
+  { id: '26', name: 'Lumen OS 26 Lagoon', year: 2025, fam: 'glass', build: '26A412', wall: 'lagoon', note: 'Liquid glass that bends the wallpaper behind it.' },
+  { id: '15', name: 'Lumen OS 15 Canyon', year: 2020, fam: 'flat', build: '15C88', wall: 'canyon', note: 'Frosted panels and round corners.' },
+  { id: '12', name: 'Lumen OS 12 Orchard', year: 2014, fam: 'thin', build: '12F30', wall: 'orchard', note: 'Flat, bright and very thin.' },
+  { id: '10', name: 'Lumen OS 10 Glacier', year: 2009, fam: 'metal', build: '10K549', wall: 'glacier', note: 'Brushed metal and a shelf for a dock.' },
+  { id: '7', name: 'Lumen OS 7 Bubble', year: 2001, fam: 'gel', build: '7B21', wall: 'bubble', note: 'Shiny gel buttons and pinstripes.' },
+  { id: '4', name: 'Lumen OS 4 Pewter', year: 1997, fam: 'plat', build: '4.0', wall: 'weave', note: 'Grey ridges everywhere.' },
+  { id: '1', name: 'Lumen OS 1', year: 1984, fam: 'pixel', build: '1.0', wall: 'dither', note: 'Black, white and nothing else.' }
 ];
 const DEFAULT_FILES = () => {
   const now = Date.now(), f = (id, parent, name, type, data = '') => ({ id, parent, name, type, data, t: now });
   return [
-    f('c', '', 'Local Disk (C:)', 'dir'), f('desktop', 'c', 'Desktop', 'dir'), f('documents', 'c', 'Documents', 'dir'),
-    f('downloads', 'c', 'Downloads', 'dir'), f('pictures', 'c', 'Pictures', 'dir'), f('windows', 'c', 'Windows', 'dir'),
-    f('sys32', 'windows', 'System32', 'dir'), f('k32', 'sys32', 'kernel32.dll', 'dll'), f('nt', 'sys32', 'ntoskrnl.exe', 'dll'),
-    f('hal', 'sys32', 'hal.dll', 'dll'), f('bin', '', 'Recycle Bin', 'dir'),
+    f('c', '', 'Pocket Disk', 'dir'), f('desktop', 'c', 'Desktop', 'dir'), f('documents', 'c', 'Documents', 'dir'),
+    f('downloads', 'c', 'Downloads', 'dir'), f('pictures', 'c', 'Pictures', 'dir'), f('windows', 'c', 'System', 'dir'),
+    f('sys32', 'windows', 'Core', 'dir'), f('k32', 'sys32', 'kernel', 'dll'), f('nt', 'sys32', 'launcher', 'dll'),
+    f('hal', 'sys32', 'drivers', 'dll'), f('bin', '', 'Bin', 'dir'),
     f('lab', 'desktop', 'Virus Lab', 'dir'),
-    f('readme', 'desktop', 'READ ME.txt', 'txt', 'WELCOME TO POCKET PC 11\n\n- Tap an icon to select it, tap again to open it.\n- Hold your finger on something to right-click it.\n- Hold the Start button for Task Manager and Terminal.\n- Settings > Windows Update changes your Windows version, all the way back to 1.0.\n- The Virus Lab folder is full of viruses. They are pretend and only affect this pretend PC.\n\nGot a virus? End it in Task Manager, or scan with Windows Security.'),
-    f('todo', 'documents', 'todo.txt', 'txt', '1. Do not delete System32\n2. Do NOT delete System32\n3. ok maybe just once'),
-    ...['idiot', 'memz', 'cry', 'love', 'bonzi', 'blaster', 'cascade', 'popups'].map(v => f('v_' + v, 'lab', { idiot: 'YouAreAnIdiot.exe', memz: 'MEMZ.exe', cry: 'WannaCry.exe', love: 'LOVE-LETTER-FOR-YOU.TXT.vbs', bonzi: 'BonziBuddy.exe', blaster: 'msblast.exe', cascade: 'Cascade.com', popups: 'FREE_RAM_2026.exe' }[v], 'exe', v))
+    f('readme', 'desktop', 'READ ME.txt', 'txt', 'WELCOME TO POCKET BOOK\n\n- Tap an icon to select it, tap again to open it.\n- Hold your finger on something to right-click it.\n- Slide along the dock to magnify it.\n- The drop in the top corner has Activity, Software Update and Shut Down.\n- Software Update changes your Lumen OS version, all the way back to 1.\n- The Virus Lab folder is full of viruses. They are pretend and only affect this pretend computer.\n\nGot a virus? End it in Activity, or scan with Guardian.'),
+    f('todo', 'documents', 'todo.txt', 'txt', '1. Do not delete the Core folder\n2. Do NOT delete the Core folder\n3. ok maybe just once'),
+    ...['idiot', 'memz', 'cry', 'love', 'bonzi', 'blaster', 'cascade', 'popups'].map(v => f('v_' + v, 'lab', { idiot: 'YouAreAnIdiot.app', memz: 'MEMZ.app', cry: 'WannaCry.app', love: 'Love Letter.app', bonzi: 'PesterPal.app', blaster: 'Countdown.app', cascade: 'Gravity.app', popups: 'Free RAM.app' }[v], 'exe', v))
   ];
 };
-const KEY = 'pocketpc11';
-const FRESH = () => ({ ver: '11', user: 'Player', wall: {}, dark: false, accent: '#0067c0', vol: 60, bright: 100, night: false, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, files: DEFAULT_FILES(), ach: {}, seen: { '11': 1 }, brick: '', tip: 0 });
+const KEY = 'pocketbook';
+const FRESH = () => ({ ver: '26', user: 'Player', wall: {}, dark: false, accent: '#0a7aff', vol: 60, bright: 100, night: false, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, files: DEFAULT_FILES(), ach: {}, seen: { '26': 1 }, brick: '', tip: 0 });
 let S;
-try { S = Object.assign(FRESH(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { S = FRESH(); }
-if (!VERSIONS.some(v => v.id === S.ver)) S.ver = '11';
+try {
+  const kept = localStorage.getItem(KEY); S = Object.assign(FRESH(), JSON.parse(kept || '{}'));
+  const old = !kept && JSON.parse(localStorage.getItem('pocketpc11') || 'null');   // bring notes and drawings over from the earlier game
+  if (old) { ['user', 'vol', 'bright', 'calm', 'dark'].forEach(k => { if (k in old) S[k] = old[k]; }); S.files.push(...(old.files || []).filter(f => /^f/.test(f.id) && f.type !== 'exe')); }
+} catch { S = FRESH(); }
+if (!VERSIONS.some(v => v.id === S.ver)) S.ver = '26';
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch { return false; } }
 const V = () => VERSIONS.find(v => v.id === S.ver);
 const age = id => VERSIONS.findIndex(v => v.id === id);          // 0 = newest
@@ -94,7 +94,7 @@ const Battery = {
 const FS = {
   get: id => S.files.find(f => f.id === id),
   kids: id => S.files.filter(f => f.parent === id).sort((a, b) => (b.type === 'dir') - (a.type === 'dir') || a.name.localeCompare(b.name)),
-  path(id) { const p = []; let f = this.get(id); while (f) { p.unshift(f.id === 'c' ? 'C:' : f.name); f = this.get(f.parent); } return p.join('\\'); },
+  path(id) { const p = []; let f = this.get(id); while (f) { p.unshift(f.id === 'c' ? '' : f.name); f = this.get(f.parent); } return p.join('/') || '/'; },
   uniq(parent, name) {
     const has = n => S.files.some(f => f.parent === parent && f.name.toLowerCase() === n.toLowerCase());
     if (!has(name)) return name;
@@ -127,10 +127,10 @@ const Snd = {
   play(n) {
     const seq = (a, step, len, type, g) => a.forEach((f, i) => f && this.tone(f, i * step, len, type, g));
     ({
-      start: () => olderThan('2000') ? seq([262, 392, 523, 659, 784], .16, .9, 'triangle', .12) : seq([330, 494, 659, 988], .14, 1.1, 'sine', .13),
+      
       bye: () => seq([659, 494, 392, 330], .13, .5, 'sine', .12),
       ding: () => seq([880, 1175], .07, .35, 'sine', .14),
-      error: () => olderThan('xp') ? seq([196], .1, .45, 'square', .07) : seq([392, 311], .09, .35, 'triangle', .18),
+      error: () => olderThan('7') ? seq([233], .1, .3, 'square', .06) : seq([392, 311], .09, .35, 'triangle', .18),
       ok: () => seq([660, 880, 1320], .08, .3, 'sine', .12),
       plug: () => seq([523, 784], .1, .4, 'sine', .15),
       tick: () => this.tone(1200, 0, .03, 'square', .03),
@@ -177,12 +177,31 @@ const Snd = {
     tick(); const t = setInterval(tick, 40);
     return { stop() { clearInterval(t); if (out) { out.gain.value = 0; out.disconnect(); out.lim.disconnect(); } } };
   },
+  /* Our own startup chime: a deep swell, a warm rolled chord, then bells and a room echo. */
+  due: false,
+  chime() {
+    this.wake(); setTimeout(() => {
+      const c = this.ctx; if (!c || c.state !== 'running') { this.due = true; return; } this.due = false; if (!S.vol) return;
+      const t = c.currentTime + .03, out = c.createGain(), lim = c.createDynamicsCompressor(), room = c.createConvolver(), wet = c.createGain(), ir = c.createBuffer(2, c.sampleRate * 2.4, c.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3; }
+      room.buffer = ir; out.gain.value = S.vol / 100 * 2.4; wet.gain.value = .3; out.connect(lim); out.connect(room).connect(wet).connect(lim); lim.connect(c.destination);
+      const old = olderThan('7'), v = (f, at, len, g, type, atk) => [-1, 1].forEach(k => {
+        const o = c.createOscillator(), e = c.createGain(), lp = c.createBiquadFilter(), pan = c.createStereoPanner(); o.type = type; o.frequency.value = f; o.detune.value = k * 5; pan.pan.value = k * .5;
+        lp.type = 'lowpass'; lp.frequency.setValueAtTime(f * 7, t + at); lp.frequency.exponentialRampToValueAtTime(f * 1.4, t + at + len);
+        e.gain.setValueAtTime(.0001, t + at); e.gain.exponentialRampToValueAtTime(g, t + at + atk); e.gain.exponentialRampToValueAtTime(.0001, t + at + len); o.connect(lp).connect(e).connect(pan).connect(out); o.start(t + at); o.stop(t + at + len + .1);
+      });
+      if (old) return [294, 440, 587].forEach((f, i) => v(f, i * .09, .7, .07, 'square', .01));
+      v(73.4, 0, 3.4, .2, 'sine', .09);                                                              // low D
+      [146.8, 220, 329.6, 370, 440, 659.3].forEach((f, i) => v(f, .05 + i * .045, 3.2, .085, 'sawtooth', .05));   // rolled D add 9
+      [1174.7, 1760, 1318.5].forEach((f, i) => v(f, .5 + i * .17, 1.8, .022, 'sine', .01));           // bells
+    }, 90);
+  },
   say(text, pitch = 1, rate = 1) {
     try { if (!S.vol || !window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(text); u.pitch = pitch; u.rate = rate; u.volume = S.vol / 100; u.lang = 'en-US'; speechSynthesis.speak(u); } catch {}
   },
   hush() { try { speechSynthesis.cancel(); } catch {} }
 };
-addEventListener('pointerup', () => Snd.wake(), true);
+addEventListener('pointerup', () => { Snd.wake(); if (Snd.due) Snd.chime(); }, true);
 
 /* ---------- Icons ---------- */
 const svg = (b, vb = '0 0 48 48') => `<svg viewBox="${vb}" aria-hidden="true">${b}</svg>`;
@@ -192,8 +211,7 @@ const ICON = {
   explorer: svg('<path d="M4 11a3 3 0 0 1 3-3h11l5 5h18a3 3 0 0 1 3 3v6H4z" fill="#e8a317"/><rect x="4" y="16" width="40" height="25" rx="3" fill="#ffd25e"/><path d="M12 41v-7a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v7h-6v-5H18v5z" fill="#1a86d9"/>'),
   pc: svg('<rect x="4" y="7" width="40" height="27" rx="3" fill="#4a5a6a"/><rect x="7" y="10" width="34" height="21" rx="1" fill="#2aa5ea"/><path d="M7 31V20L28 10h13v3z" fill="#7fd0fa" opacity=".6"/><path d="M20 34h8l2 6H18z" fill="#8c9aa8"/><rect x="13" y="39" width="22" height="3" rx="1.5" fill="#667584"/>'),
   bin: svg('<path d="M10 12h28l-4 31a2 2 0 0 1-2 1H16a2 2 0 0 1-2-1z" fill="#dcebf5" stroke="#8aa5b8" stroke-width="1.5"/><path d="M8 8h32v5H8z" fill="#bcd3e2" stroke="#8aa5b8" stroke-width="1.5"/><path d="m24 19 5 8h-3v0h-4v0h-3zM18 30l3 6h-6zM30 30l3 6h-6z" fill="#1a86d9"/>'),
-  edge: svg('<circle cx="24" cy="24" r="20" fill="#0c59a4"/><path d="M4 24C5 12 14 4 25 4c12 0 19 8 19 17 0 7-5 11-11 11-5 0-6-2-5-4 2-4-1-9-7-9-8 0-13 7-13 14 0 0-4-4-4-9z" fill="#35c1e8"/><path d="M4 24C5 12 14 4 25 4c12 0 19 8 19 17l-1 4C41 14 31 9 22 12 12 14 6 20 4 24z" fill="#5fd38d"/><path d="M8 33c0-7 5-14 13-14-6 3-7 11-2 17 5 5 14 5 21 0-4 6-9 8-15 8-8 0-15-5-17-11z" fill="#1b7fd4"/>'),
-  ie: svg('<path d="M41 27H17c0 5 4 8 8 8 3 0 6-1 7-4h8c-2 7-8 11-15 11C15 42 8 35 8 25S15 8 25 8s17 8 16 19zM17 21h16c0-4-4-7-8-7s-8 3-8 7z" fill="#2a8fe0"/><path d="M42 7C35 1 12 13 6 31c-3 8 0 13 7 10-5 0-5-5-2-11C17 18 32 7 42 7z" fill="#f5b915"/>'),
+  edge: svg('<circle cx="24" cy="24" r="13" fill="#ffd27a"/><path d="M12 21c8 3 16 2 24-3M14 30c7 2 14 1 20-3" stroke="#f08a4b" stroke-width="3" fill="none"/><path d="M12 29C2 36 2 41 10 39c9-2 22-11 29-20 5-7 3-10-5-7" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/>'),
   notepad: svg('<rect x="8" y="6" width="32" height="38" rx="3" fill="#eaf5fc" stroke="#6fa9cc"/><path d="M8 9a3 3 0 0 1 3-3h26a3 3 0 0 1 3 3v5H8z" fill="#3c9bd6"/><path d="M14 21h20M14 27h20M14 33h13" stroke="#7a94a6" stroke-width="2"/><path d="M15 3v7M24 3v7M33 3v7" stroke="#54616c" stroke-width="2.4" stroke-linecap="round"/>'),
   calc: svg('<rect x="8" y="4" width="32" height="40" rx="4" fill="#44505c"/><rect x="12" y="8" width="24" height="9" rx="1.5" fill="#bfe6fb"/><g fill="#dfe5ea"><rect x="12" y="21" width="6" height="5" rx="1"/><rect x="21" y="21" width="6" height="5" rx="1"/><rect x="12" y="28" width="6" height="5" rx="1"/><rect x="21" y="28" width="6" height="5" rx="1"/><rect x="12" y="35" width="6" height="5" rx="1"/><rect x="21" y="35" width="6" height="5" rx="1"/></g><path d="M30 21h6v5h-6zM30 28h6v12h-6z" fill="#2094e4"/>'),
   paint: svg('<path d="M24 6C12 6 4 14 4 24s8 17 17 17c4 0 4-3 3-5-2-4 0-7 4-7h7c6 0 9-4 9-9C44 12 35 6 24 6z" fill="#f6e3c5" stroke="#c49a5c"/><circle cx="14" cy="19" r="3.5" fill="#e5484d"/><circle cx="23" cy="13" r="3.5" fill="#f5b915"/><circle cx="33" cy="16" r="3.5" fill="#35a853"/><circle cx="12" cy="29" r="3.5" fill="#1a86d9"/>'),
@@ -201,7 +219,7 @@ const ICON = {
   task: svg('<rect x="4" y="7" width="40" height="34" rx="4" fill="#eef4f8" stroke="#7d92a3"/><path d="M8 28h7l4-13 6 20 5-11 3 4h7" stroke="#0f8a83" stroke-width="3" fill="none" stroke-linejoin="round"/>'),
   settings: svg('<path d="m21 4-1 5-4 2-5-2-4 6 4 4v5l-4 4 4 6 5-2 4 2 1 5h7l1-5 4-2 5 2 4-6-4-4v-5l4-4-4-6-5 2-4-2-1-5z" fill="#5d6f80"/><circle cx="24.5" cy="21.500" r="7" fill="#e8eef3"/>'),
   update: svg('<circle cx="24" cy="24" r="20" fill="#1177d1"/><path d="M13 23a11 11 0 0 1 20-5l2-3v10H25l4-4a7 7 0 0 0-12 2zM35 27a11 11 0 0 1-20 4l-2 3V25h10l-4 4a7 7 0 0 0 12-2z" fill="#fff"/>'),
-  shield: svg('<path d="M24 4c6 4 11 5 17 5v13c0 11-7 18-17 22C14 40 7 33 7 22V9c6 0 11-1 17-5z" fill="#1177d1"/><path d="M24 4c6 4 11 5 17 5v13H24zM24 22v22C14 40 7 33 7 22z" fill="#4db3f5"/>'),
+  shield: svg('<path d="M24 5 40 11v12c0 11-7 17-16 21C15 40 8 34 8 23V11z" fill="#eafff4"/><path d="m16 24 6 6 11-12" fill="none" stroke="#0f9d6b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'),
   mine: svg('<rect x="4" y="4" width="40" height="40" rx="3" fill="#c6ccd2"/><path d="M24 9v30M9 24h30M13.500 13.500l21 21M34.500 13.500l-21 21" stroke="#1c2126" stroke-width="3"/><circle cx="24" cy="24" r="10" fill="#1c2126"/><circle cx="20.500" cy="20.500" r="2.600" fill="#fff"/>'),
   snake: svg('<rect x="4" y="4" width="40" height="40" rx="6" fill="#174a32"/><path d="M11 35h14V24H15V13h17" stroke="#62d66c" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="33" cy="12" r="1.500" fill="#123"/><circle cx="35" cy="32" r="4" fill="#e5484d"/>'),
   trophy: svg('<path d="M14 6h20v14a10 10 0 0 1-20 0z" fill="#f5b915"/><path d="M14 10H6c0 8 3 12 9 13M34 10h8c0 8-3 12-9 13" stroke="#d9990a" stroke-width="3" fill="none"/><path d="M21 29h6v7h-6z" fill="#d9990a"/><rect x="14" y="36" width="20" height="6" rx="1.500" fill="#6b4a2b"/>'),
@@ -217,42 +235,44 @@ const ICON = {
   power: svg('<path d="M12 3v9M7 6a8 8 0 1 0 10 0" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/>', '0 0 24 24'),
   search: svg('<circle cx="10.500" cy="10.500" r="6.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.500 15.500 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>', '0 0 24 24')
 };
-function logo(ver = S.ver) {
-  const f = VERSIONS.find(v => v.id === ver).fam;
-  if (f === 'fluent') return svg('<path d="M3 3h20v20H3zM25 3h20v20H25zM3 25h20v20H3zM25 25h20v20H25z" fill="var(--flag,#0a84d8)"/>');
-  if (f === 'ten' || f === 'metro') return svg('<path d="M3 9.500 21 7v16H3zM23.500 6.700 45 3.500V23H23.500zM3 25h18v16L3 38.500zM23.500 25H45v19.500l-21.500-3.200z" fill="var(--flag,#fff)"/>');
-  if (f === 'win1') return svg('<path d="M3 3h12v18H3zM18 3h27v18H18zM3 24h12v21H3zM18 24h27v21H18z" fill="var(--flag,#5bb8f0)"/>');
-  return svg('<path d="M6 11c6-4 11-3 16 0l-3 12c-5-3-10-4-16 0z" fill="#ef5b2b"/><path d="M25 12c6 3 11 3 17 0l-3 12c-6 3-11 3-17 0z" fill="#7dbb2f"/><path d="M3 26c5-4 10-3 15 0l-3 12c-5-3-9-4-15 0z" fill="#23a0e2"/><path d="M21 27c6 3 11 3 17 0l-3 12c-6 3-11 3-17 0z" fill="#fcc419"/>');
+const DROP = '<path d="M24 3c9 10 15 17 15 26a15 15 0 0 1-30 0C9 20 15 13 24 3z" fill="var(--flag,currentColor)"/><path d="M16 29a8.500 8.500 0 0 0 8 9" fill="none" stroke="var(--shine,#fff)" stroke-width="3.400" stroke-linecap="round"/>';
+const logo = () => svg(DROP);
+/* App icons sit on a rounded coloured tile. */
+const TILE = { explorer: ['#5ad1ff', '#1769e0'], notepad: ['#fff4c2', '#ffc93c'], calc: ['#6d7683', '#2c323b'], paint: ['#ffb3d1', '#e8447f'], term: ['#4a5160', '#14171d'], task: ['#b9f4e4', '#1fa98c'], settings: ['#eef1f5', '#a9b4c2'], update: ['#a9b8ff', '#4a45d8'], shield: ['#5fe0a5', '#0f9d6b'], edge: ['#7a6cf0', '#2a1f8f'], mines: ['#ffd9a0', '#ee8b2d'], snake: ['#c7f59a', '#4aa92f'], trophy: ['#fff', '#cfd8e6'], bin: ['#f4f8fc', '#b5c6d6'], library: ['#ff9d7a', '#c23fd0'] };
+function tile(id, inner) {
+  const [a, b] = TILE[id] || ['#dfe7f1', '#9fb0c4'];
+  return `<svg class="tl8" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="15" fill="${b}"/><rect x="2" y="2" width="60" height="34" rx="15" fill="${a}" opacity=".55"/><g transform="translate(12 12) scale(.833)">${inner.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g><rect x="2.700" y="2.700" width="58.600" height="58.600" rx="14.300" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.400"/></svg>`;
 }
 
-/* ---------- Wallpapers ---------- */
-const uri = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
-const petals = (() => {
-  let p = ''; const cols = ['#0b3fc4', '#1a63ea', '#2f86ff', '#57a6ff', '#1450d6', '#0a34ad'];
-  for (let i = 0; i < 18; i++) p += `<path transform="rotate(${i * 20 + (i % 3) * 5} 400 430)" d="M400 430C${300 + (i % 4) * 14} 330 ${318 + i % 5 * 9} 160 ${420 + (i % 3) * 22} 128 ${540 - i % 4 * 12} 190 505 340 400 430z" fill="url(#g${i % 6})" opacity=".88"/>`;
-  return '<defs>' + cols.map((c, i) => `<linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9d8ff"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="#04185e"/></linearGradient>`).join('') + '</defs>' + p;
-})();
-const SVGW = (body, vb = '0 0 800 800') => uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" preserveAspectRatio="xMidYMid slice">${body}</svg>`);
-const FLAG = '<g transform="translate(400 400) scale(3.200) translate(-23 -25)"><path d="M6 11c6-4 11-3 16 0l-3 12c-5-3-10-4-16 0z" fill="#f26a35"/><path d="M25 12c6 3 11 3 17 0l-3 12c-6 3-11 3-17 0z" fill="#8cc83c"/><path d="M3 26c5-4 10-3 15 0l-3 12c-5-3-9-4-15 0z" fill="#3bb0ee"/><path d="M21 27c6 3 11 3 17 0l-3 12c-6 3-11 3-17 0z" fill="#ffd03b"/></g>';
+/* ---------- Wallpapers (all drawn here) ---------- */
+function ribbons(bg, cols, seed = 1) {
+  let p = '', d = ''; const n = cols.length;
+  for (let i = 0; i < n * 3; i++) {
+    const y = -120 + i * 940 / (n * 3), k = Math.sin(i * 1.7 + seed) * 130, c = cols[i % n];
+    d += `<linearGradient id="r${i}" x1="0" y1="0" x2="1" y2=".7"><stop offset="0" stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient>`;
+    p += `<path d="M-60 ${y + 190}C160 ${y - 60 + k} 330 ${y + 390 - k} 500 ${y + 170}S760 ${y - 90 + k} 880 ${y + 120}V900H-60z" fill="url(#r${i})"/><path d="M-60 ${y + 190}C160 ${y - 60 + k} 330 ${y + 390 - k} 500 ${y + 170}S760 ${y - 90 + k} 880 ${y + 120}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.500"/>`;
+  }
+  return `<defs>${d}</defs><rect width="800" height="800" fill="${bg}"/>${p}`;
+}
 const WALLS = {
-  bloom: ['Bloom', SVGW(petals) + ' center/cover, linear-gradient(160deg,#dcebfa,#a9c9ec)'],
-  night: ['Bloom (dark)', SVGW(petals) + ' center/cover, linear-gradient(160deg,#050a18,#0c1c3c)'],
-  beam: ['Light beam', SVGW('<defs><radialGradient id="a" cx=".68" cy=".48" r=".75"><stop offset="0" stop-color="#7fdcff"/><stop offset=".25" stop-color="#1684cf"/><stop offset=".65" stop-color="#063c78"/><stop offset="1" stop-color="#020f26"/></radialGradient><linearGradient id="b" x1="1" x2="0"><stop offset="0" stop-color="#c9f3ff" stop-opacity=".75"/><stop offset="1" stop-color="#4bb8ee" stop-opacity="0"/></linearGradient></defs><rect width="800" height="800" fill="url(#a)"/><path d="M470 320 0 90v240l470 60zM470 400H0v210l470-130z" fill="url(#b)"/><path d="m440 312 78-11v88h-78zM526 300l104-15v104H526zM440 397h78v88l-78-11zM526 397h104v104l-104-15z" fill="#d9f7ff"/>') + ' center/cover'],
-  orange: ['Waves', SVGW('<rect width="800" height="800" fill="#f08a24"/><path d="M0 300C200 180 400 480 800 260V800H0z" fill="#e4651d"/><path d="M0 450C260 330 460 640 800 420V800H0z" fill="#c8431b"/><path d="M0 620C260 500 520 760 800 600V800H0z" fill="#8f2a1c"/>') + ' center/cover'],
-  daisy: ['Violet', SVGW('<rect width="800" height="800" fill="#3a1569"/><circle cx="620" cy="200" r="330" fill="#53218f"/><circle cx="640" cy="180" r="220" fill="#7434bd"/><circle cx="650" cy="170" r="110" fill="#a45ee6"/>') + ' center/cover'],
-  seven: ['Harmony', SVGW('<defs><radialGradient id="a" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#8fe0fb"/><stop offset=".3" stop-color="#2f9bd6"/><stop offset=".7" stop-color="#0e5796"/><stop offset="1" stop-color="#07305f"/></radialGradient></defs><rect width="800" height="800" fill="url(#a)"/><path d="M0 640C260 420 560 700 800 380M0 700C300 480 560 760 800 470" stroke="#c9f4ff" stroke-width="4" fill="none" opacity=".35"/>' + FLAG) + ' center/cover'],
-  aurora: ['Aurora', SVGW('<defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#02130f"/><stop offset=".45" stop-color="#0c6a55"/><stop offset=".7" stop-color="#7ec850"/><stop offset="1" stop-color="#052b36"/></linearGradient></defs><rect width="800" height="800" fill="url(#a)"/><path d="M0 560C250 200 500 660 800 160V330C520 700 260 380 0 700z" fill="#d7ff9e" opacity=".28"/><path d="M0 430C250 160 540 520 800 60V160C540 600 260 260 0 560z" fill="#7ff0e0" opacity=".25"/>') + ' center/cover'],
-  hills: ['Green hills', SVGW('<defs><linearGradient id="s" y2="1" x2="0"><stop offset="0" stop-color="#2f6fd6"/><stop offset=".62" stop-color="#a9d1f7"/></linearGradient><linearGradient id="g" y2="1" x2="0"><stop offset="0" stop-color="#8ccb3f"/><stop offset="1" stop-color="#2f7d1c"/></linearGradient></defs><rect width="800" height="800" fill="url(#s)"/><g fill="#fff" opacity=".88"><ellipse cx="190" cy="190" rx="130" ry="30"/><ellipse cx="240" cy="165" rx="70" ry="32"/><ellipse cx="590" cy="280" rx="150" ry="28"/><ellipse cx="560" cy="255" rx="80" ry="30"/><ellipse cx="400" cy="90" rx="90" ry="16"/></g><path d="M0 560C200 470 360 480 800 600V800H0z" fill="#5a9e35"/><path d="M0 660C260 480 560 440 800 520V800H0z" fill="url(#g)"/>') + ' center/cover'],
-  steel: ['Steel blue', '#3a6ea5'], teal: ['Teal', '#008080'], white: ['Plain', '#c0c0c0'], dos: ['1985 blue', '#0a5fb4'],
-  black: ['Black', '#000']
+  lagoon: ['Lagoon', ribbons('#bdf3f0', [['#8ff0e4', '#22b8cf', '#1e5fd8'], ['#ffd6a5', '#ff8f70', '#d6409f'], ['#2f7bff', '#3b2fc9', '#160f5c']])],
+  dusk: ['Lagoon at night', ribbons('#0a1030', [['#164e63', '#0e3a6b', '#0a1238'], ['#7a2f6b', '#4a1d74', '#1a0f3f'], ['#0c2a5c', '#120c3b', '#05061a']])],
+  canyon: ['Canyon', ribbons('#ffe3b8', [['#ffc27a', '#f2764b', '#a33a4f'], ['#f9a13f', '#d5523f', '#5f2348']], 3)],
+  orchard: ['Orchard', ribbons('#dff5ff', [['#c7f07a', '#5fbf4a', '#1e7d4f'], ['#ffe17a', '#9ed14b', '#2f8f5a']], 5)],
+  glacier: ['Glacier', '<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#0b1b4a"/><stop offset=".6" stop-color="#5b74c9"/><stop offset="1" stop-color="#d7c1ea"/></linearGradient></defs><rect width="800" height="800" fill="url(#a)"/><path d="M0 560 150 350l90 110 170-260 150 230 80-90 160 220v280H0z" fill="#dfe9fb"/><path d="m410 200 150 230 80-90 160 220v280H330l70-300z" fill="#8ea5dc"/><path d="M0 660c220-60 480 40 800-30v170H0z" fill="#33508f"/>'],
+  bubble: ['Bubble', '<defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="#0c3f9e"/><stop offset=".5" stop-color="#3f93e8"/><stop offset="1" stop-color="#bfe6ff"/></linearGradient><radialGradient id="b" cx=".35" cy=".3"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".3" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity=".4"/></radialGradient></defs><rect width="800" height="800" fill="url(#a)"/><g fill="url(#b)"><circle cx="210" cy="560" r="150"/><circle cx="540" cy="300" r="190"/><circle cx="650" cy="650" r="90"/><circle cx="270" cy="210" r="70"/><circle cx="420" cy="690" r="50"/></g>'],
+  weave: ['Weave', '<defs><pattern id="p" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#6f7fa8"/><path d="M0 8h8V0M8 16V8h8" stroke="#8c9bc2" stroke-width="2" fill="none"/></pattern></defs><rect width="800" height="800" fill="url(#p)"/>'],
+  dither: ['Dither', '<defs><pattern id="p" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#fff"/><path d="M0 0h2v2H0zM2 2h2v2H2z"/></pattern></defs><rect width="800" height="800" fill="url(#p)"/>'],
+  slate: ['Slate', '<rect width="800" height="800" fill="#39424e"/>']
 };
-const wallCss = k => (WALLS[k] || WALLS.bloom)[1];
+const wallUri = k => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">${(WALLS[k] || WALLS.lagoon)[1]}</svg>`);
+const wallCss = k => `url("${wallUri(k)}") center/cover`;
 
 /* ---------- Achievements ---------- */
 const ACH = {
-  idiot: ['Certified idiot', 'Ran You Are An Idiot'], down: ['Downgrade enjoyer', 'Installed an older Windows'], up: ['Up to date', 'Installed a newer Windows'],
-  origin: ['1985', 'Reached Windows 1.0'], all: ['Time traveller', 'Used every version of Windows'], bsod: ['Blue Monday', 'Saw a blue screen'],
-  clean: ['Doctor', 'Removed a virus'], memz: ['Meow', 'Let MEMZ finish the job'], abort: ['Shutdown aborted', 'Beat Blaster with shutdown -a'],
-  decrypt: ['Code breaker', 'Cracked the WannaCry key'], sys32: ['You were warned', 'Deleted System32'], mines: ['Minesweeper', 'Cleared the board'], charge: ['Plugged in', 'Charged your real phone while playing']
+  idiot: ['Certified idiot', 'Ran You Are An Idiot'], down: ['Downgrade enjoyer', 'Installed an older Lumen OS'], up: ['Up to date', 'Installed a newer Lumen OS'],
+  origin: ['Back to 1984', 'Reached Lumen OS 1'], all: ['Time traveller', 'Used every version of Lumen OS'], bsod: ['Panic!', 'Crashed the whole system'],
+  clean: ['Doctor', 'Removed a virus'], memz: ['Trashed', 'Let MEMZ finish the job'], abort: ['Shutdown aborted', 'Beat Countdown with shutdown -a'],
+  decrypt: ['Code breaker', 'Cracked the WannaCry key'], sys32: ['You were warned', 'Deleted the Core folder'], mines: ['Minesweeper', 'Cleared the board'], charge: ['Plugged in', 'Charged your real phone while playing']
 };
 function unlock(id) { if (S.ach[id]) return; S.ach[id] = Date.now(); save(); toast('Achievement unlocked', ACH[id][0] + ': ' + ACH[id][1], 'trophy'); Snd.play('ok'); }
