@@ -74,7 +74,7 @@ const WM = {
     const A = APPS[id]; if (!A) return;
     if (A.single) { const o = this.list.find(w => w.id === id); if (o) { this.focus(o); if (args !== undefined) o.nav?.(args); return o; } }
     const a = this.area(), i = this.n++ % 5;
-    const w = Math.min(A.w || 520, a.w - 12), h = Math.min(A.h || 400, a.h - 12);
+    const phone = innerWidth <= 600, w = phone ? a.w - 10 : Math.min(A.w || 520, a.w - 12), h = Math.min(phone ? Math.max((A.h || 400) * 1.18, A.fixed ? 0 : a.h * .82) : A.h || 400, a.h - 12);
     const W = { id, key: 'w' + this.n, app: A, off: [], min: false, max: false };
     W.el = mk(`<section class="win app-${id}" aria-label="${esc(appName(id))}"><div class="tb"><span class="ti">${appIcon(id)}</span><span class="tt"></span><div class="tc"><button data-a="min" aria-label="Minimise"><i></i></button><button data-a="max" aria-label="Maximise"><i></i></button><button data-a="x" aria-label="Close"><i></i></button></div></div><div class="wb"></div><div class="rs"></div></section>`);
     W.body = $('.wb', W.el);
@@ -259,12 +259,12 @@ const Shell = {
     go: () => ['documents', 'downloads', 'pictures', 'lab', 'bin'].filter(FS.get).map(i => [FS.get(i).name, () => run('explorer', i)])
   },
   tasks() {
-    const t = $('#bar .dk'); if (!t) return; const pin = ['library', 'explorer', ...(APPS.edge.when() ? ['edge'] : []), 'notepad', 'paint', 'settings'];
+    const t = $('#bar .dk'); if (!t) return; const pin = ['library', 'explorer', ...(APPS.edge.when() ? ['edge'] : []), 'notepad', ...(innerWidth <= 600 ? [] : ['paint']), 'settings'];
     const ids = [...new Set([...pin, ...WM.list.map(w => w.id)])], pop = Virus.active.get('idiot')?.count || 0;
     const item = (id, ic, nm, on) => `<button class="tk ${on ? 'run' : ''}" data-id="${id}" aria-label="${esc(nm)}"><span>${ic}</span></button>`;
     t.innerHTML = ids.map(id => id === 'library' ? item(id, tile(id, svg('<g fill="#fff"><rect x="7" y="7" width="14" height="14" rx="4"/><rect x="27" y="7" width="14" height="14" rx="7"/><rect x="7" y="27" width="14" height="14" rx="7"/><rect x="27" y="27" width="14" height="14" rx="4"/></g>')), 'Library') : item(id, appIcon(id), appName(id), WM.list.some(w => w.id === id))).join('')
       + (pop ? `<button class="tk run" aria-label="You are an idiot!"><span>${tile('trophy', GIGGLES.replace(/^<svg[^>]*>|<\/svg>$/g, m => m[1] === '/' ? '</g></svg>' : '<svg><g transform="scale(.4) translate(0 12)">'))}</span><sup>${pop}</sup></button>` : '') + '<i class="sp"></i>' + item('bin', tile('bin', ICON.bin), 'Bin');
-    const n = t.children.length - 1, size = Math.min(innerHeight < 460 ? 40 : 52, (innerWidth - 52) / n - 5); $('#bar').style.setProperty('--dk', size + 'px');
+    const n = t.children.length - 1, size = Math.min(innerHeight < 460 ? 46 : 62, (innerWidth - 40) / n - 5); $('#bar').style.setProperty('--dk', size + 'px');
     const an = $('#mb .an'); if (an) an.textContent = WM.cur ? appName(WM.cur.id) : 'Files'; Glass.paint($('#bar'));
   },
   tray() {

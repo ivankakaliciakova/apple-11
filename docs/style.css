@@ -188,3 +188,22 @@ article{padding:20px;max-width:600px}.fs{background:#ffef3d;color:#111;min-heigh
 #os,#fx,#wins{overflow:clip}
 #mb .ml{min-width:0;flex:1}#mb .mr{flex:none}#mb .an{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:26px}
 .f-glass{--mbb:linear-gradient(#0a18306b,#0a183000)}
+
+/* ---------- Phones: finger-sized everything ---------- */
+@media (max-width:600px),(max-height:500px){
+body{--mh:calc(env(safe-area-inset-top) + 42px);font-size:16px}.f-plat,.f-pixel{font-size:15px}
+#mb{font-size:16px}#mb>div{height:42px}#mb button{height:42px;min-width:40px;padding:0 6px;justify-content:center}#mb svg{width:22px;height:22px}#mb .bat{width:31px;height:18px}#mb .an{line-height:42px}
+#mb [data-m=win],#mb [data-m=start]{display:none}
+#icons{grid-template-rows:repeat(auto-fill,108px);grid-auto-columns:98px}.ic span{width:62px;height:62px}.ic b,.fi b{font-size:14px}
+.tb,.f-glass .tb,.f-gel .tb,.f-metal .tb,.f-plat .tb,.f-pixel .tb{height:46px}.tt{font-size:16px;padding-right:112px}.vw .tt{padding-right:36px}
+.tc button{width:40px;height:46px}.tc i,.f-plat .tc i,.f-pixel .tc i{width:20px;height:20px}.rs{width:36px;height:36px}
+.btn{min-height:44px;padding:9px 16px}.tools .btn{min-width:44px;padding:8px 10px}.ck .btn{font-size:24px}
+.menu{min-width:240px}.menu button{padding:13px 16px;font-size:17px}
+.row small,.ver small,.ach small,.fine,.stat,.qb,.qb span{font-size:14px}.mb button,.tabs button,.set nav button{padding:13px 15px;font-size:16px}
+.ex nav button{padding:12px 8px;font-size:15px}.ex nav svg{width:26px;height:26px}.files{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.fi span{width:58px;height:58px}
+.tl button{padding:13px 12px}.tl .i{width:28px;height:28px}.path{font-size:16px}.pal button{width:40px;height:40px}.sw{width:56px;height:32px;border-radius:16px}.sw:after{width:22px;height:22px;left:3px;top:3.500px}.sw:checked:after{left:27px}
+.accs button{width:40px;height:40px}.walls button{height:70px}.qg button{font-size:14px;padding:15px 4px}.quick label{padding:8px 2px}.toast p{font-size:15px}
+.start .grid{grid-template-columns:repeat(3,1fr)}.start .grid .sa{font-size:15px}.start .grid .sa svg{width:72px;height:72px}
+.lk2 a{padding:13px 16px}.term pre{font-size:15px}.tk.hot:before{font-size:17px}}
+@media (max-width:600px){.quick,.cal{left:10px;right:10px;width:auto}.ex nav{width:54px}.mg{grid-template-columns:repeat(9,37px)}.mg button{height:37px;font-size:18px}.mh{max-width:340px}.sn canvas{width:min(100%,340px)}
+@container (max-width:345px){.mg{grid-template-columns:repeat(9,33px)}.mg button{height:33px}}}
